@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gene's House Flipping Tool • Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #0f172a;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .heading-font {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .nav-active {
+            background-color: #0f172a;
+            color: white;
+            border-radius: 9999px;
+        }
+
+        .property-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .property-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .section-header {
+            font-size: 1.1rem;
+            letter-spacing: -.025em;
+        }
+
+        .metric-value {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mock-map {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <!-- Top Nav -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="max-w-screen-xl mx-auto">
+            <div class="px-8 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-slate-900 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-home text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="heading-font text-2xl font-semibold tracking-tighter">Gene's</span>
+                        <span class="heading-font text-2xl font-semibold tracking-tighter text-emerald-600">FlipForge</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-x-2 text-sm">
+                    <div class="px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded-full text-xs font-medium flex items-center gap-x-1.5">
+                        <i class="fa-solid fa-circle text-emerald-500"></i>
+                        <span>Live • Rural Markets</span>
+                    </div>
+                    <div class="px-4 py-2 bg-white border border-slate-200 rounded-3xl flex items-center gap-x-2 text-sm">
+                        <img src="https://i.pravatar.cc/24?img=47" class="w-6 h-6 rounded-full" alt="">
+                        <span class="font-medium">Gene Thompson</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-screen-xl mx-auto px-8 pt-8 pb-16">
+        <!-- Header -->
+        <div class="flex items-end justify-between mb-8">
+            <div>
+                <h1 class="heading-font text-4xl tracking-tighter font-semibold">Gene's House Flipping Tool</h1>
+                <p class="text-slate-600 mt-1 text-lg">Rural low-cost property acquisition &amp; renovation platform</p>
+            </div>
+            <div class="flex items-center gap-x-3">
+                <button onclick="showNameModal()" 
+                        class="px-4 py-2.5 text-sm font-medium border border-slate-300 hover:bg-white rounded-3xl flex items-center gap-x-2 transition-colors">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>Name Ideas</span>
+                </button>
+                <button onclick="simulateAPICall()" 
+                        class="px-5 py-2.5 bg-slate-900 hover:bg-black transition-colors text-white text-sm font-medium rounded-3xl flex items-center gap-x-2">
+                    <i class="fa-solid fa-sync"></i>
+                    <span>Sync Zillow Data</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-4 gap-4 mb-8">
+            <div class="bg-white border border-slate-200 rounded-3xl p-5">
+                <div class="text-xs text-slate-500 font-medium">ACTIVE FLIPS</div>
+                <div class="text-4xl font-semibold tracking-tighter mt-1 metric-value">7</div>
+                <div class="text-emerald-600 text-sm flex items-center gap-x-1 mt-3">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                    <span class="font-medium">+2 this month</span>
+                </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-3xl p-5">
+                <div class="text-xs text-slate-500 font-medium">TOTAL EQUITY</div>
+                <div class="text-4xl font-semibold tracking-tighter mt-1">$184,200</div>
+                <div class="text-emerald-600 text-sm flex items-center gap-x-1 mt-3">
+                    <span class="font-medium">+12% from last quarter</span>
+                </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-3xl p-5">
+                <div class="text-xs text-slate-500 font-medium">AVG. PURCHASE</div>
+                <div class="text-4xl font-semibold tracking-tighter mt-1">$74,800</div>
+                <div class="text-slate-500 text-sm mt-3">Target: &lt; $85K</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-3xl p-5">
+                <div class="text-xs text-slate-500 font-medium">PENDING PAYMENTS</div>
+                <div class="text-4xl font-semibold tracking-tighter mt-1">$41,350</div>
+                <div class="text-amber-600 text-sm mt-3 flex items-center gap-x-1">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>3 buyer notes active</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="flex border-b border-slate-200 mb-6">
+            <div onclick="switchTab(0)" class="tab-button px-6 py-3 font-medium cursor-pointer border-b-2 border-slate-900 text-slate-900 flex items-center gap-x-2 active-tab" id="tab-0">
+                <i class="fa-solid fa-search"></i>
+                <span>Property Search</span>
+            </div>
+            <div onclick="switchTab(1)" class="tab-button px-6 py-3 font-medium cursor-pointer text-slate-500 hover:text-slate-700 flex items-center gap-x-2" id="tab-1">
+                <i class="fa-solid fa-tools"></i>
+                <span>Renovation Tracker</span>
+            </div>
+            <div onclick="switchTab(2)" class="tab-button px-6 py-3 font-medium cursor-pointer text-slate-500 hover:text-slate-700 flex items-center gap-x-2" id="tab-2">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>Documents</span>
+            </div>
+            <div onclick="switchTab(3)" class="tab-button px-6 py-3 font-medium cursor-pointer text-slate-500 hover:text-slate-700 flex items-center gap-x-2" id="tab-3">
+                <i class="fa-solid fa-handshake"></i>
+                <span>Lending &amp; Payments</span>
+            </div>
+        </div>
+
+        <!-- Tab Content -->
+        <!-- Property Search -->
+        <div id="content-0" class="tab-content">
+            <div class="flex gap-4">
+                <!-- Filters -->
+                <div class="w-80 bg-white border border-slate-200 rounded-3xl p-6 h-fit">
+                    <div class="font-semibold mb-4">Search Filters</div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs font-medium text-slate-500">MAX PURCHASE PRICE</label>
+                            <div class="flex items-center mt-1">
+                                <input type="range" min="40000" max="120000" step="5000" value="85000" class="w-full accent-slate-900">
+                                <span class="ml-3 text-sm font-medium w-16 text-right">$85K</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-xs font-medium text-slate-500">STATES</label>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <div class="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-full">WV</div>
+                                <div class="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-full">MS</div>
+                                <div class="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-full">AR</div>
+                                <div class="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-full">OK</div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-xs font-medium text-slate-500">MIN BEDROOMS</label>
+                            <div class="flex gap-2 mt-2">
+                                <div class="px-4 py-1 border border-emerald-600 bg-emerald-50 text-emerald-700 rounded-2xl text-sm">2+</div>
+                                <div class="px-4 py-1 border border-slate-200 rounded-2xl text-sm">3+</div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="runPropertySearch()" 
+                                class="mt-2 w-full py-3 bg-emerald-600 hover:bg-emerald-700 transition-colors text-white rounded-3xl text-sm font-semibold flex items-center justify-center gap-x-2">
+                            <i class="fa-solid fa-search"></i>
+                            <span>Search 1,842 Properties</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Results -->
+                <div class="flex-1">
+                    <div class="grid grid-cols-2 gap-4" id="property-results">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Renovation Tracker -->
+        <div id="content-1" class="tab-content hidden">
+            <div class="bg-white border border-slate-200 rounded-3xl p-8">
+                <div class="font-semibold mb-6">Active Renovation Projects</div>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 border border-slate-100 rounded-2xl">
+                        <div>
+                            <div class="font-medium">1247 Oak Hollow Rd, Parkersburg WV</div>
+                            <div class="text-xs text-slate-500">Purchase: $68,000 • Est. ARV: $142,000</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-emerald-600 font-medium">68% complete</div>
+                            <div class="w-40 h-1.5 bg-emerald-100 rounded mt-1.5"><div class="w-[68%] h-1.5 bg-emerald-600 rounded"></div></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 border border-slate-100 rounded-2xl">
+                        <div>
+                            <div class="font-medium">893 Maple Creek Ln, Clarksdale MS</div>
+                            <div class="text-xs text-slate-500">Purchase: $52,500 • Est. ARV: $98,000</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-amber-600 font-medium">34% complete</div>
+                            <div class="w-40 h-1.5 bg-amber-100 rounded mt-1.5"><div class="w-[34%] h-1.5 bg-amber-500 rounded"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div id="content-2" class="tab-content hidden">
+            <div class="bg-white border border-slate-200 rounded-3xl p-8">
+                <div class="font-semibold mb-6">Document Generator</div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div onclick="generateDocument('purchase_contract')" class="cursor-pointer p-5 border hover:border-emerald-300 transition-all border-slate-200 rounded-2xl">
+                        <i class="fa-solid fa-file-contract text-2xl text-emerald-600 mb-3"></i>
+                        <div class="font-medium">Purchase Contract</div>
+                        <div class="text-xs text-slate-500 mt-1">Standard rural flip agreement</div>
+                    </div>
+                    <div onclick="generateDocument('disclosure')" class="cursor-pointer p-5 border hover:border-emerald-300 transition-all border-slate-200 rounded-2xl">
+                        <i class="fa-solid fa-file-lines text-2xl text-emerald-600 mb-3"></i>
+                        <div class="font-medium">Seller Disclosure</div>
+                        <div class="text-xs text-slate-500 mt-1">State-compliant form</div>
+                    </div>
+                    <div onclick="generateDocument('lender_note')" class="cursor-pointer p-5 border hover:border-emerald-300 transition-all border-slate-200 rounded-2xl">
+                        <i class="fa-solid fa-file-invoice-dollar text-2xl text-emerald-600 mb-3"></i>
+                        <div class="font-medium">Buyer Note Agreement</div>
+                        <div class="text-xs text-slate-500 mt-1">Owner-financing contract</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lending -->
+        <div id="content-3" class="tab-content hidden">
+            <div class="bg-white border border-slate-200 rounded-3xl p-8">
+                <div class="font-semibold mb-6">Active Buyer Notes (Lending)</div>
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-xs text-slate-500 border-b">
+                            <th class="text-left pb-3 font-medium">Buyer</th>
+                            <th class="text-left pb-3 font-medium">Property</th>
+                            <th class="text-right pb-3 font-medium">Note Amount</th>
+                            <th class="text-right pb-3 font-medium">Monthly</th>
+                            <th class="text-right pb-3 font-medium">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        <tr class="border-b">
+                            <td class="py-3">Marcus R.</td>
+                            <td class="py-3 text-slate-600">1247 Oak Hollow</td>
+                            <td class="py-3 text-right font-medium">$89,000</td>
+                            <td class="py-3 text-right">$712</td>
+                            <td class="py-3 text-right"><span class="px-3 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded-full">Current</span></td>
+                        </tr>
+                        <tr class="border-b">
+                            <td class="py-3">Linda T.</td>
+                            <td class="py-3 text-slate-600">893 Maple Creek</td>
+                            <td class="py-3 text-right font-medium">$61,500</td>
+                            <td class="py-3 text-right">$489</td>
+                            <td class="py-3 text-right"><span class="px-3 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded-full">Current</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabIndex) {
+            // Hide all
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(el => {
+                el.classList.remove('border-b-2', 'border-slate-900', 'text-slate-900');
+                el.classList.add('text-slate-500');
+            });
+            
+            // Show selected
+            document.getElementById('content-' + tabIndex).classList.remove('hidden');
+            const activeTab = document.getElementById('tab-' + tabIndex);
+            activeTab.classList.add('border-b-2', 'border-slate-900', 'text-slate-900');
+            activeTab.classList.remove('text-slate-500');
+        }
+
+        function runPropertySearch() {
+            const container = document.getElementById('property-results');
+            container.innerHTML = '';
+            
+            const properties = [
+                { address: "1247 Oak Hollow Rd", city: "Parkersburg, WV", price: 68000, beds: 3, baths: 1.5, arv: 142000, status: "Under Contract" },
+                { address: "893 Maple Creek Ln", city: "Clarksdale, MS", price: 52500, beds: 2, baths: 1, arv: 98000, status: "Available" },
+                { address: "412 Elm St", city: "Fort Smith, AR", price: 79000, beds: 4, baths: 2, arv: 165000, status: "Available" },
+            ];
+            
+            properties.forEach(prop => {
+                const card = document.createElement('div');
+                card.className = `property-card bg-white border border-slate-200 rounded-3xl p-5 cursor-pointer`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="font-semibold">${prop.address}</div>
+                            <div class="text-xs text-slate-500">${prop.city}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-semibold text-emerald-600">$${prop.price.toLocaleString()}</div>
+                            <div class="text-[10px] text-slate-400">ARV $${prop.arv.toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between text-xs">
+                        <div>${prop.beds} bed • ${prop.baths} bath</div>
+                        <div class="px-2.5 py-px rounded-full text-[10px] ${prop.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${prop.status}</div>
+                    </div>
+                `;
+                card.onclick = () => alert(`Opening detailed view for ${prop.address} (prototype)`);
+                container.appendChild(card);
+            });
+        }
+
+        function generateDocument(type) {
+            const names = {
+                'purchase_contract': 'Purchase Contract generated',
+                'disclosure': 'Seller Disclosure PDF ready',
+                'lender_note': 'Buyer Note Agreement created'
+            };
+            alert(names[type] + ' (would download PDF in real version)');
+        }
+
+        function simulateAPICall() {
+            const btns = document.querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+            
+            setTimeout(() => {
+                alert('Zillow + county records synced. 47 new rural listings imported.');
+                btns.forEach(b => b.disabled = false);
+                if (!document.getElementById('content-0').classList.contains('hidden')) {
+                    runPropertySearch();
+                }
+            }, 1400);
+        }
+
+        function showNameModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/60 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4">
+                    <div class="font-semibold text-xl mb-4">Clever Name Ideas</div>
+                    <div class="space-y-3 text-sm">
+                        <div class="p-3 bg-slate-50 rounded-2xl"><span class="font-medium">Gene's FlipForge</span> — Strong, memorable, alliteration</div>
+                        <div class="p-3 bg-slate-50 rounded-2xl"><span class="font-medium">Gene's Homestead Hustle</span> — Evokes rural grit + action</div>
+                        <div class="p-3 bg-slate-50 rounded-2xl"><span class="font-medium">Gene's Equity Engine</span> — Professional, highlights the lending angle</div>
+                        <div class="p-3 bg-slate-50 rounded-2xl"><span class="font-medium">Gene's Rural Renovator</span> — Clear value prop</div>
+                        <div class="p-3 bg-slate-50 rounded-2xl"><span class="font-medium">Gene's Low-Cost Castle</span> — Playful but memorable</div>
+                    </div>
+                    <button onclick="this.closest('.fixed').remove()" class="mt-6 w-full py-3 text-sm font-medium bg-slate-900 text-white rounded-3xl">Close</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Boot
+        window.onload = function() {
+            // Default to search tab
+            document.getElementById('content-0').classList.remove('hidden');
+            document.getElementById('tab-0').classList.add('border-b-2', 'border-slate-900', 'text-slate-900');
+            
+            // Seed initial results
+            setTimeout(() => {
+                runPropertySearch();
+            }, 600);
+        }
+    </script>
+</body>
+</html>
