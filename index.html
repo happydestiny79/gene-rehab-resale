@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gene's House Flipping Tool • Prototype</title>
+    <title>Gene's Rehab and Resale • Prototype</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Supabase Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
         
@@ -84,7 +86,7 @@
         <!-- Header -->
         <div class="flex items-end justify-between mb-8">
             <div>
-                <h1 class="heading-font text-4xl tracking-tighter font-semibold">Gene's House Flipping Tool</h1>
+                <h1 class="heading-font text-4xl tracking-tighter font-semibold">Gene's Rehab and Resale</h1>
                 <p class="text-slate-600 mt-1 text-lg">Rural low-cost property acquisition &amp; renovation platform</p>
             </div>
             <div class="flex items-center gap-x-3">
@@ -311,31 +313,6 @@
             activeTab.classList.remove('text-slate-500');
         }
 
-        function runPropertySearch() {
-            const container = document.getElementById('property-results');
-            container.innerHTML = '';
-            
-            const properties = [
-                { address: "1247 Oak Hollow Rd", city: "Parkersburg, WV", price: 68000, beds: 3, baths: 1.5, arv: 142000, status: "Under Contract" },
-                { address: "893 Maple Creek Ln", city: "Clarksdale, MS", price: 52500, beds: 2, baths: 1, arv: 98000, status: "Available" },
-                { address: "412 Elm St", city: "Fort Smith, AR", price: 79000, beds: 4, baths: 2, arv: 165000, status: "Available" },
-            ];
-            
-            properties.forEach(prop => {
-                const card = document.createElement('div');
-                card.className = `property-card bg-white border border-slate-200 rounded-3xl p-5 cursor-pointer`;
-                card.innerHTML = `
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <div class="font-semibold">${prop.address}</div>
-                            <div class="text-xs text-slate-500">${prop.city}</div>
-                        </div>
-                        <div class="text-right">
-                            <div class="font-semibold text-emerald-600">$${prop.price.toLocaleString()}</div>
-                            <div class="text-[10px] text-slate-400">ARV $${prop.arv.toLocaleString()}</div>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex justify-between text-xs">
                         <div>${prop.beds} bed • ${prop.baths} bath</div>
                         <div class="px-2.5 py-px rounded-full text-[10px] ${prop.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${prop.status}</div>
                     </div>
@@ -398,5 +375,95 @@
             }, 600);
         }
     </script>
+    <script>
+      // Supabase connection
+      const supabase = window.supabase.createClient(
+        'https://byljutvbftgeqpeswitf.supabase.co',
+        'sb_publishable_4xAg1ZaC1ICLFn8d0PX9EA_XbfibngY'
+      );
+
+      async function testConnection() {
+        const { data, error } = await supabase.from('properties').select('*').limit(1);
+        if (error) {
+          console.error('Supabase connection error:', error);
+        } else {
+          console.log('✅ Connected to Supabase successfully');
+        }
+      }
+
+      window.onload = function() {
+        testConnection();
+      }
+    </script>
 </body>
 </html>
+    <script>
+      // Supabase connection
+      const supabase = window.supabase.createClient(
+        'https://byljutvbftgeqpeswitf.supabase.co',
+        'sb_publishable_4xAg1ZaC1ICLFn8d0PX9EA_XbfibngY'
+      );
+
+      async function runPropertySearch() {
+        const container = document.getElementById('property-results');
+        container.innerHTML = '<div class="text-center text-slate-500 p-8">Loading properties...</div>';
+
+        const { data, error } = await supabase
+          .from('properties')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          container.innerHTML = `<div class="text-red-500 p-4">Error loading properties: ${error.message}</div>`;
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          container.innerHTML = '<div class="text-center text-slate-500 p-8">No properties found. Add some in Supabase!</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+
+        data.forEach(prop => {
+          const card = document.createElement('div');
+          card.className = `property-card bg-white border border-slate-200 rounded-3xl p-5 cursor-pointer`;
+          card.innerHTML = `
+            <div class="flex justify-between items-start">
+              <div>
+                <div class="font-semibold">${prop.address}</div>
+                <div class="text-xs text-slate-500">${prop.city}, ${prop.state}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-semibold text-emerald-600">$${Number(prop.purchase_price).toLocaleString()}</div>
+                <div class="text-[10px] text-slate-400">ARV $${Number(prop.arv).toLocaleString()}</div>
+              </div>
+            </div>
+            <div class="mt-4 flex justify-between text-xs">
+              <div>${prop.bedrooms || '?'} bed • ${prop.bathrooms || '?'} bath</div>
+              <div class="px-2.5 py-px rounded-full text-[10px] ${prop.status === 'available' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${prop.status}</div>
+            </div>
+          `;
+          card.onclick = () => alert(`Property details coming soon for ${prop.address}`);
+          container.appendChild(card);
+        });
+      }
+
+      async function testConnection() {
+        const { data, error } = await supabase.from('properties').select('*').limit(1);
+        if (error) {
+          console.error('Supabase connection error:', error);
+        } else {
+          console.log('✅ Connected to Supabase successfully');
+        }
+      }
+
+      window.onload = function() {
+        testConnection();
+        // Auto-load properties on page load
+        setTimeout(() => {
+          const resultsContainer = document.getElementById('property-results');
+          if (resultsContainer) runPropertySearch();
+        }, 800);
+      }
+    </script>
